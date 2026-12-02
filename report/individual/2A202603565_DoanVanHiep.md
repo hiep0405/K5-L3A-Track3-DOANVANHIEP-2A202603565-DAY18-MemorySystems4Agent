@@ -4,7 +4,8 @@
 
 - Họ và tên: Đoàn Văn Hiệp
 - MSSV: 2A202603565
-- Link repo và commit code đã chạy: https://github.com/hiep0405/K5-L3A-Track3-DOANVANHIEP-2A202603565-DAY18-MemorySystems4Agent — log trong `lab/results/` được chạy trên commit gốc `fab9df1` cộng các thay đổi chưa commit ở các file bài làm (4 module `lab/src`, `test_agents.py`, `test_bonus.py`); [điền hash commit nộp bài sau khi commit].
+- Link repo: https://github.com/hiep0405/K5-L3A-Track3-DOANVANHIEP-2A202603565-DAY18-MemorySystems4Agent
+- Commit code đã chạy: `7248f91` (`7248f916a372c46b04fb7254e51b3a811a988957`). Toàn bộ log trong `lab/results/` được tạo từ đúng code của commit này; commit sau đó chỉ điền hash vào báo cáo.
 - Môi trường: Windows 11 Home (10.0.26300), Python 3.12.7 trong `.venv`, chỉ cài `lab/config/requirements.txt` (pytest 8.4.2, python-dotenv 1.0.1, tabulate 0.9.0). Toàn bộ chạy offline, không API key.
 
 ```powershell
@@ -289,8 +290,8 @@ Tự chấm (ước lượng, TA quyết định điểm cuối):
 | C7 | 10/10 | Đủ 6 cột, công thức và phạm vi đo ghi rõ |
 | C8 | 10/10 | Test spy pass, recall thread riêng, state tạm, hai lần chạy giống nhau |
 | C9 | 5/5 | 4 test + 1 test bổ sung, đã kiểm bằng lỗi cố ý |
-| C10 | 9/10 | Đủ mục; còn thiếu hash commit cuối |
-| **Tổng** | **98/100** | |
+| C10 | 10/10 | Đủ mục, có hash commit của code đã chạy |
+| **Tổng** | **99/100** | |
 
 | Bonus | Điểm tự chấm | Ghi chú |
 |---|---:|---|
