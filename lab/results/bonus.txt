@@ -1,0 +1,66 @@
+# Day18 Track3 bonus evidence (offline, deterministic)
+
+## B1 - confidence threshold: before (0.0) vs default (0.7) vs strict (0.9)
+
+Candidate confidences (extract_profile_candidates):
+- hedged move: location=Đà Lạt@0.90; location=Hà Nội@0.15
+- planned job change: profession=data engineer@0.85; profession=product manager@0.10
+- unsure drink: favorite_drink=trà đào@0.95; favorite_drink=cà phê đen@0.40
+- unsure nickname: name=Minh An@0.95; name=Bin@0.60
+- emphasised correction: location=Huế@0.90; location=Cần Thơ@0.90
+- explicit name: name=Minh An@0.95
+- self-intro name: name=Bảo Ngọc@0.75
+- habit drink: favorite_drink=trà sữa@0.75
+
+| Scenario              | threshold=0.0   | threshold=0.7   | threshold=0.9   |
+|-----------------------|-----------------|-----------------|-----------------|
+| hedged move           | WRONG           | OK              | OK              |
+| planned job change    | WRONG           | OK              | MISSING         |
+| unsure drink          | WRONG           | OK              | OK              |
+| unsure nickname       | WRONG           | OK              | OK              |
+| emphasised correction | OK              | OK              | OK              |
+| explicit name         | OK              | OK              | OK              |
+| self-intro name       | OK              | OK              | MISSING         |
+| habit drink           | OK              | OK              | MISSING         |
+| correct               | 4/8             | 8/8             | 5/8             |
+
+Advanced recall on the core datasets at each threshold (same protocol as the main benchmark):
+
+| Dataset                    | recall@0.0   | recall@0.7   | recall@0.9   |
+|----------------------------|--------------|--------------|--------------|
+| conversations.json         | 1.000        | 1.000        | 0.500        |
+| advanced_long_context.json | 1.000        | 1.000        | 0.667        |
+
+## B2 - memory decay (deterministic clock, day 0 = 2026-01-01)
+
+| Field          | Half-life (days)   | Example conf   | Stale after (hits=1)   | Stale after (hits=3)   | Dropped after (hits=1, <0.3)   |
+|----------------|--------------------|----------------|------------------------|------------------------|--------------------------------|
+| name           | never              | 0.95           | never                  | never                  | never                          |
+| location       | 730                | 0.90           | 265                    | 529                    | 1157                           |
+| profession     | 730                | 0.85           | 204                    | 409                    | 1097                           |
+| pet            | 730                | 0.90           | 265                    | 529                    | 1157                           |
+| response_style | 365                | 0.85           | 102                    | 204                    | 548                            |
+| favorite_drink | 365                | 0.95           | 161                    | 322                    | 607                            |
+| favorite_food  | 365                | 0.95           | 161                    | 322                    | 607                            |
+| interests      | 240                | 0.80           | 46                     | 92                     | 340                            |
+
+Timeline: user 'once' says each fact on day 0; user 'reinforced' also repeats the Rust
+interest on days 20 and 40. Each checkpoint asks in a fresh thread of a new instance.
+Status: A = asserted, S = stale (asks to confirm), - = forgotten (removed from User.md).
+
+Field order: name, location, profession, favorite_drink, interests
+
+| Day   | once: status   | once: asserted   | reinforced: status   | reinforced: asserted   | once: User.md bytes   |
+|-------|----------------|------------------|----------------------|------------------------|-----------------------|
+| 0     | A A A A A      | 1.0              | A A A A A            | 1.0                    | 455                   |
+| 30    | A A A A A      | 1.0              | A A A A A            | 1.0                    | 455                   |
+| 60    | A A A A S      | 0.8              | A A A A A            | 1.0                    | 455                   |
+| 120   | A A A A S      | 0.8              | A A A A A            | 1.0                    | 455                   |
+| 200   | A A A S S      | 0.6              | A A A S S            | 0.6                    | 455                   |
+| 300   | A S S S S      | 0.2              | A S S S S            | 0.2                    | 455                   |
+| 400   | A S S S -      | 0.2              | A S S S S            | 0.2                    | 364                   |
+| 700   | A S S - -      | 0.2              | A S S - S            | 0.2                    | 266                   |
+| 1200  | A - - - -      | 0.2              | A - - - -            | 0.2                    | 76                    |
+
+Without decay (decay_enabled=False) every row would be 'A A A A A' with asserted=1.0 forever,
+i.e. the agent would keep asserting a 3-year-old address or job that the user never re-confirmed.

@@ -1,0 +1,17 @@
+# Day18 Track3 benchmark (offline, deterministic)
+compact_threshold_tokens=600, compact_keep_messages=4, estimator=ceil(chars/4)
+Response quality (0-5) = 3*coverage + 1*(coverage>0 and <= 80 est. tokens) + 1*(coverage>0 and no 'unknown' hedge)
+
+## Standard benchmark: lab/raw-data/conversations.json (10 conversations, 101 turns, 14 recall questions)
+
+| Agent    | Agent tokens only   | Prompt tokens processed   | Cross-session recall   | Response quality   | Memory growth (bytes)   | Compactions   |
+|----------|---------------------|---------------------------|------------------------|--------------------|-------------------------|---------------|
+| Baseline | 2753                | 12011                     | 0.000                  | 0.00               | 0                       | 0             |
+| Advanced | 2707                | 23848                     | 1.000                  | 5.00               | 895                     | 0             |
+
+## Long-context stress benchmark: lab/raw-data/advanced_long_context.json (1 conversations, 16 turns, 3 recall questions)
+
+| Agent    | Agent tokens only   | Prompt tokens processed   | Cross-session recall   | Response quality   | Memory growth (bytes)   | Compactions   |
+|----------|---------------------|---------------------------|------------------------|--------------------|-------------------------|---------------|
+| Baseline | 2737                | 22300                     | 0.000                  | 0.00               | 0                       | 0             |
+| Advanced | 2741                | 8989                      | 1.000                  | 5.00               | 569                     | 12            |
